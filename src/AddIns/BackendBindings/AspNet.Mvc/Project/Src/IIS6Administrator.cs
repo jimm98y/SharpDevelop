@@ -17,7 +17,6 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.EnterpriseServices.Internal;
 
 namespace ICSharpCode.AspNet.Mvc
 {
@@ -37,15 +36,19 @@ namespace ICSharpCode.AspNet.Mvc
 		
 		public override void CreateVirtualDirectory(WebProject project)
 		{
-			string error = null;
-			var virtualRoot = new IISVirtualRoot();
-			virtualRoot.Create(IIS_WEB_LOCATION,
-				project.Directory,
-				project.Name,
-				out error);
-			if (!String.IsNullOrEmpty(error)) {
-				throw new ApplicationException(error);
-			}
+			// .NET 10 port: this used System.EnterpriseServices.Internal.IISVirtualRoot, a
+			// COM+ helper for the IIS6 metabase. System.EnterpriseServices (COM+) does not
+			// exist on modern .NET and the IIS6 metabase API it wrapped is long gone - IIS7
+			// replaced it in 2008 with Microsoft.Web.Administration, which is what the
+			// sibling IIS7 administrator uses.
+			//
+			// Throwing rather than silently doing nothing: the caller treats a failure here
+			// as fatal for the operation (it already threw ApplicationException on error),
+			// and quietly not creating the virtual directory would leave the user with a
+			// web project that cannot be served, with no indication why.
+			throw new NotSupportedException(
+				"Creating an IIS6 virtual directory is not supported on .NET 10: it required the COM+ "
+				+ "IIS metabase API (System.EnterpriseServices). Use IIS7 or later.");
 		}
 	}
 }

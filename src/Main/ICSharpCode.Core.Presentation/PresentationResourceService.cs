@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -83,7 +84,28 @@ namespace ICSharpCode.Core.Presentation
 				BitmapSource bs;
 				if (bitmapCache.TryGetValue(name, out bs))
 					return bs;
-				System.Drawing.Bitmap bmp = (System.Drawing.Bitmap)resourceService.GetImageResource(name);
+				object resource = resourceService.GetImageResource(name);
+				if (resource == null) {
+					throw new ResourceNotFoundException(name);
+				}
+				// .NET 10 port: the bundles now store raw PNG bytes rather than
+				// BinaryFormatter-serialized Bitmaps (see ResourceService.GetImageResource).
+				// Decoding straight to a BitmapSource avoids the System.Drawing.Bitmap ->
+				// HBITMAP -> BitmapSource round-trip entirely, and preserves the alpha
+				// channel, which CreateBitmapSourceFromHBitmap silently discarded.
+				byte[] imageBytes = resource as byte[];
+				if (imageBytes != null) {
+					var decoded = new BitmapImage();
+					decoded.BeginInit();
+					decoded.StreamSource = new MemoryStream(imageBytes, false);
+					decoded.CacheOption = BitmapCacheOption.OnLoad;
+					decoded.EndInit();
+					decoded.Freeze();
+					bitmapCache[name] = decoded;
+					return decoded;
+				}
+
+				System.Drawing.Bitmap bmp = resource as System.Drawing.Bitmap;
 				if (bmp == null) {
 					throw new ResourceNotFoundException(name);
 				}

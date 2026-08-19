@@ -1,83 +1,33 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>8.0.50215</ProductVersion>
-    <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{2748AD25-9C63-4E12-877B-4DCE96FBED54}</ProjectGuid>
     <AssemblyName>ICSharpCode.SharpDevelop</AssemblyName>
-    <OutputTarget>Library</OutputTarget>
     <NoStdLib>False</NoStdLib>
-    <NoConfig>False</NoConfig>
-    <OutputType>Library</OutputType>
     <SignAssembly>True</SignAssembly>
     <AssemblyOriginatorKeyFile>..\..\ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
-    <AssemblyOriginatorKeyMode>File</AssemblyOriginatorKeyMode>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-    <RegisterForComInterop>False</RegisterForComInterop>
     <GenerateSerializationAssemblies>Auto</GenerateSerializationAssemblies>
-    <BaseAddress>88080384</BaseAddress>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <FileAlignment>4096</FileAlignment>
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-    <DelaySign>False</DelaySign>
     <NoWarn>0809 1591</NoWarn>
-    <WarningLevel>4</WarningLevel>
     <OutputPath>..\..\..\..\bin\</OutputPath>
-    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
-    <TargetFrameworkProfile>
-    </TargetFrameworkProfile>
     <RootNamespace>ICSharpCode.SharpDevelop</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+  <PropertyGroup Condition=" &apos;$(Configuration)&apos; == &apos;Debug&apos; ">
     <DebugType>Full</DebugType>
     <DebugSymbols>true</DebugSymbols>
     <Optimize>False</Optimize>
     <CheckForOverflowUnderflow>True</CheckForOverflowUnderflow>
     <DefineConstants>DEBUG,TRACE;PUBLICINTERPROCESS</DefineConstants>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+  <PropertyGroup Condition=" &apos;$(Configuration)&apos; == &apos;Release&apos; ">
     <DebugSymbols>false</DebugSymbols>
     <DebugType>PdbOnly</DebugType>
     <Optimize>True</Optimize>
     <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
     <DefineConstants>TRACE;PUBLICINTERPROCESS</DefineConstants>
   </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="Microsoft.Build.Framework" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="PresentationCore">
-      <RequiredTargetFramework>3.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="PresentationFramework">
-      <RequiredTargetFramework>3.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Design" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.EnterpriseServices" />
-    <Reference Include="System.Runtime.Serialization">
-      <RequiredTargetFramework>3.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="System.ServiceModel">
-      <RequiredTargetFramework>3.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="System.Web.Services" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml" />
-    <Reference Include="System.Xaml" />
-    <Reference Include="Microsoft.Build" />
-    <Reference Include="System.Xml.Linq">
-      <RequiredTargetFramework>3.5</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="WindowsBase">
-      <RequiredTargetFramework>3.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="WindowsFormsIntegration" />
-  </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\..\Libraries\ICSharpCode.Build.Tasks\Project\KnownFrameworkAssemblies.cs">
       <Link>Src\Gui\Dialogs\ReferenceDialog\KnownFrameworkAssemblies.cs</Link>
@@ -890,16 +840,6 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Designer" />
-    <Folder Include="Dom\ClassBrowser" />
-    <Folder Include="Editor\CodeCompletion\Images" />
-    <Folder Include="Editor\ContextActions" />
-    <Folder Include="Debugging" />
-    <Folder Include="Project\TargetFrameworks" />
-    <Folder Include="Src\Editor\Dialogs" />
-    <Folder Include="Templates" />
-    <Folder Include="Project\Configuration" />
-    <Folder Include="Workbench\DisplayBinding" />
     <Page Include="Editor\Bookmarks\BookmarkPadContent.xaml" />
     <Page Include="Editor\CodeCompletion\CodeCompletionOptionPanel.xaml" />
     <Page Include="Src\Editor\Dialogs\RenameSymbolDialog.xaml" />
@@ -974,27 +914,6 @@
       <Name>ICSharpCode.Core</Name>
       <Private>False</Private>
     </ProjectReference>
-    <Folder Include="Dom" />
-    <Folder Include="Editor" />
-    <Folder Include="Editor\Bookmarks" />
-    <Folder Include="Util" />
-    <Folder Include="Project" />
-    <Folder Include="Parser" />
-    <Folder Include="Project\Build" />
-    <Folder Include="Services" />
-    <Folder Include="WinForms" />
-    <Folder Include="Workbench" />
-    <Folder Include="Src\Gui\Dialogs\ReferenceDialog\ServiceReference" />
-    <Folder Include="Refactoring" />
-    <Folder Include="Src\Project\Behaviors" />
-    <Folder Include="Project\PortableLibrary" />
-    <Folder Include="themes" />
-    <Folder Include="Src\Editor\AvalonEdit" />
-    <Folder Include="Editor\CodeCompletion" />
-    <Folder Include="Src\Editor\Commands" />
-    <Folder Include="Editor\Search" />
-    <Folder Include="Src\Gui\Pads\TaskList" />
-    <Folder Include="Src\Services\NavigationService" />
     <ProjectReference Include="..\..\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj">
       <Project>{7E4A7172-7FF5-48D0-B719-7CD959DD1AC9}</Project>
       <Name>ICSharpCode.Core.Presentation</Name>
@@ -1015,6 +934,57 @@
     <Page Include="Src\Gui\Dialogs\TreeViewOptionsDialog.xaml" />
     <Page Include="Src\Project\Converter\UpgradeView.xaml" />
   </ItemGroup>
-  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.Targets" />
+  <!--
+    .NET 10 port: MSBuild is referenced for COMPILE ONLY (ExcludeAssets="runtime").
+
+    SharpDevelop hosts MSBuild in-process. At runtime the real MSBuild assemblies must
+    come from the .NET SDK that MSBuildLocator resolves (see SharpDevelopMain.Main), not
+    from this package: MSBuild's targets and tasks are versioned together with the SDK
+    that ships them, so a copy of Microsoft.Build.dll sitting in bin\ would be loaded
+    first and then fail to match the SDK's own targets.
+
+    Without ExcludeAssets="runtime" the locator is effectively a no-op.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Build.Framework" Version="17.14.8" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.Build" Version="17.14.8" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <!--
+    .NET 10 port: the "Add Web Reference" (ASMX) and "Add Service Reference" (WCF)
+    features are excluded from the build.
+
+    They are built on System.Web.Services.Discovery (DiscoveryClientProtocol,
+    ServiceDescription) and System.ServiceModel metadata (MetadataSet), plus the
+    svcutil.exe toolchain. None of that exists on modern .NET, and there is no
+    drop-in replacement — restoring the feature is a reimplementation, not a retarget.
+
+    The corresponding menu commands in ReferenceFolderNodeCommands.cs are retained as
+    stubs so the AddIn tree still resolves them at startup.
+  -->
+  <ItemGroup>
+    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\ServiceReference\**\*.cs" />
+    <Page Remove="Src\Gui\Dialogs\ReferenceDialog\ServiceReference\**\*.xaml" />
+    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\AddWebReferenceDialog.cs" />
+    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\AsyncDiscoveryState.cs" />
+    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\DiscoveryNetworkCredential.cs" />
+    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\HttpAuthenticationHeader.cs" />
+    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\ServiceReferenceHelper.cs" />
+    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\WebReference.cs" />
+    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\WebReferenceChanges.cs" />
+    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\WebServiceDiscoveryClientProtocol.cs" />
+    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\WebServicesView.cs" />
+    <!-- UserCredentialsDialog only exists to service the discovery flow. -->
+    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\UserCredentialsDialog.cs" />
+    <!-- Project-browser nodes for the "Web References" folder. -->
+    <Compile Remove="Src\Gui\Pads\ProjectBrowser\NodeBuilder\WebReferenceNodeBuilder.cs" />
+    <Compile Remove="Src\Gui\Pads\ProjectBrowser\TreeNodes\WebReferenceNode.cs" />
+    <Compile Remove="Src\Gui\Pads\ProjectBrowser\TreeNodes\WebReferencesFolderNode.cs" />
+  </ItemGroup>
+
+  <!-- Deploys ICSharpCode.SharpDevelop.addin into the AddIns tree next to bin\.
+       Without this the AddIn tree is empty and startup dies with
+       "Required service not found: IAssemblyParserService". -->
   <Import Project="PostBuildEvent.proj" />
+
 </Project>

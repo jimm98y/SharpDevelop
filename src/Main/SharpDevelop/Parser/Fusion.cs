@@ -127,8 +127,50 @@ namespace ICSharpCode.SharpDevelop.Parser
 		                                        [MarshalAs(UnmanagedType.LPWStr)] StringBuilder wzDir,
 		                                        ref uint pdwSize);
 		
+		/// <summary>
+		/// Whether the .NET Framework fusion API is present in this process.
+		/// </summary>
+		/// <remarks>
+		/// .NET 10 port: fusion.dll is the .NET Framework assembly-binding/GAC native
+		/// library. Modern .NET has no GAC at all - assemblies come from the shared
+		/// framework and NuGet - so the DLL is simply absent and every P/Invoke below
+		/// throws DllNotFoundException.
+		///
+		/// Rather than let that escape, the API degrades to "the GAC exists but is empty",
+		/// which is the truthful answer on this runtime. It is probed once here because
+		/// GlobalAssemblyCacheService touches it from a field initializer, so an exception
+		/// would take out the whole service - and with it the forms designer toolbox, which
+		/// calls IsGacAssembly while scanning project references.
+		/// </remarks>
+		public static bool IsAvailable {
+			get { return isAvailable.Value; }
+		}
+		
+		static readonly Lazy<bool> isAvailable = new Lazy<bool>(ProbeFusion);
+		
+		static bool ProbeFusion()
+		{
+			try {
+				const int size = 260;
+				StringBuilder b = new StringBuilder(size);
+				uint tmp = size;
+				GetCachePath(0x08, b, ref tmp);
+				return true;
+			} catch (DllNotFoundException) {
+				return false;
+			} catch (EntryPointNotFoundException) {
+				return false;
+			}
+		}
+		
+		/// <summary>
+		/// Root of the assembly cache, or null when this runtime has no GAC.
+		/// </summary>
 		public static string GetGacPath(bool isCLRv4 = false)
 		{
+			if (!IsAvailable)
+				return null;
+			
 			const uint ASM_CACHE_ROOT    = 0x08; // CLR V2.0
 			const uint ASM_CACHE_ROOT_EX = 0x80; // CLR V4.0
 			uint flags = isCLRv4 ? ASM_CACHE_ROOT_EX : ASM_CACHE_ROOT;

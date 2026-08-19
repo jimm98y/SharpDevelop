@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Shared settings for the .NET 10 port of SharpDevelop.
+
+  NOTE: legacy (non-SDK-style) projects in this tree do NOT import Microsoft.Common.props,
+  so this file only affects projects that have already been converted to SDK style.
+  That is deliberate: it lets the migration proceed project-by-project without
+  disturbing the not-yet-converted ones.
+-->
+<Project>
+  <PropertyGroup>
+    <SharpDevelopNetPortRoot>$(MSBuildThisFileDirectory)</SharpDevelopNetPortRoot>
+
+    <!-- WPF + WinForms interop are both used throughout the shell, so the whole
+         port targets the Windows desktop TFM. -->
+    <TargetFramework Condition=" '$(TargetFramework)' == '' ">net10.0-windows</TargetFramework>
+
+    <!-- The 2013-era sources predate implicit usings / nullable reference types. -->
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Deliberately NOT 'latest': C# 13/14 turned 'field' into a contextual keyword
+         inside property accessors, which collides with locals named 'field' in this
+         2013-era code (e.g. NRefactory's embedded mcs compiler). C# 12 is newer than
+         anything the sources use while avoiding that break. -->
+    <LangVersion>12.0</LangVersion>
+
+    <!-- Each project keeps its hand-written AssemblyInfo.cs plus the generated
+         GlobalAssemblyInfo.cs, so the SDK must not synthesise its own. -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+
+    <!-- Preserve the historical explicit <Compile Include> lists rather than
+         globbing: several project directories contain files that are intentionally
+         excluded from the build. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+
+    <!--
+      Add-ins are NOT strong-named; everything else is.
+
+      82 of the 86 legacy add-in projects do not set SignAssembly, and nothing references
+      an add-in by strong name - the host loads them by path from their .addin manifest.
+      (The IVT grants in ICSharpCode.Core / ICSharpCode.SharpDevelop name only
+      SharpDevelop.exe and the test assemblies.)
+
+      The four that DO opt in - FormsDesigner, HexEditor, Profiler.Controller and
+      Profiler.Tests - declare <SignAssembly>True</SignAssembly> in the project body,
+      which still wins: this file is imported before it. So the rule below sets the
+      default, not an override.
+
+      Signing them anyway also breaks unqualified InternalsVisibleTo("X.Tests")
+      declarations with CS1726, since a strong-named assembly may only befriend another
+      strong-named one - see XmlEditor.
+
+      Detected by path rather than set per-project because convert.ps1 regenerates
+      project files and would drop a hand-added property.
+    -->
+    <SharpDevelopIsAddIn Condition="$(MSBuildProjectDirectory.Contains('$(MSBuildThisFileDirectory)src\AddIns\'))">true</SharpDevelopIsAddIn>
+
+    <!-- Assemblies are strong-named with the shared SharpDevelop key. -->
+    <SignAssembly Condition=" '$(SharpDevelopIsAddIn)' == 'true' ">false</SignAssembly>
+    <SignAssembly Condition=" '$(SignAssembly)' == '' ">true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(SharpDevelopNetPortRoot)src\Main\ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
+    <DelaySign>false</DelaySign>
+
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- 1591: missing XML doc comments; 1607/CS8021: legacy assembly-attribute noise. -->
+    <!-- CA1416: the whole port is Windows-only by construction (net10.0-windows).
+         SYSLIB0051/0011: legacy ISerializable / BinaryFormatter patterns, tracked separately. -->
+    <NoWarn>$(NoWarn);1591;1607;CS1701;CS1702;NU1701;SYSLIB0011;SYSLIB0012;SYSLIB0051;CA1416</NoWarn>
+    <!-- WFO1000/WFO1001: the modern WinForms SDK raises these as errors for designer
+         serialization patterns that predate them. This is 2013-era control code that
+         is not consumed by the modern designer, so demote them. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);WFO1000;WFO1001</WarningsNotAsErrors>
+    <NoWarn>$(NoWarn);WFO1000;WFO1001</NoWarn>
+
+    <!-- ARM64 is the target machine for this port. -->
+    <Platforms>AnyCPU</Platforms>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+
+    <!--
+      Restore the non-transitive ProjectReference semantics these sources were written for.
+
+      Legacy MSBuild did not flow ProjectReferences through to consumers, so every legacy
+      project already lists every assembly it actually uses. SDK-style projects DO flow them
+      through, and <Private>False</Private> only suppresses the copy for the DIRECT
+      reference - transitive ones are still copied. The result is that each add-in output
+      directory fills up with duplicates of ICSharpCode.Core, NRefactory, AvalonEdit,
+      Mono.Cecil and friends, which already live in bin\ next to SharpDevelop.exe.
+
+      That matters for a plugin host: duplicated strong-named assemblies sitting beside a
+      LoadFrom-ed add-in are exactly how type-identity bugs (InvalidCastException between
+      two "same" types) get introduced.
+
+      Turning transitivity off matches the legacy build and keeps each add-in directory to
+      just its own assembly plus its .addin manifest.
+    -->
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+
+    <!-- Old code uses non-deterministic wildcards in AssemblyVersion in places. -->
+    <Deterministic>true</Deterministic>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!--
+    Framework-compat shims.
+
+    These types lived in the .NET Framework BCL and now ship as separate packages.
+    They are referenced tree-wide rather than per-project because the legacy sources
+    pick them up transitively all over, and because the csproj converter regenerates
+    project files (which would drop hand-added references).
+
+    Only applied to the Windows desktop TFM so build-time tools targeting plain
+    net10.0 (e.g. UpdateAssemblyInfo) stay dependency-free.
+  -->
+  <ItemGroup Condition="$(TargetFramework.Contains('windows')) AND '$(SharpDevelopSkipCompatPackages)' != 'true'">
+    <PackageReference Include="System.Security.Permissions" Version="9.0.0" />
+    <PackageReference Include="System.CodeDom" Version="9.0.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.0" />
+    <PackageReference Include="System.Management" Version="9.0.0" />
+  </ItemGroup>
+</Project>

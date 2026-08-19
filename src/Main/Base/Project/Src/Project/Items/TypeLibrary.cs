@@ -230,13 +230,31 @@ namespace ICSharpCode.SharpDevelop.Project
 			return fileName;
 		}
 		
+		/// <summary>
+		/// Reads a type library's name.
+		/// </summary>
+		/// <remarks>
+		/// Replaces Marshal.GetTypeLibName, which was removed on modern .NET. Passing
+		/// -1 as the index asks ITypeLib for the documentation of the library itself,
+		/// which is exactly what Marshal.GetTypeLibName did internally.
+		/// </remarks>
+		static string GetTypeLibName(ITypeLib typeLib)
+		{
+			string name;
+			string docString;
+			int helpContext;
+			string helpFile;
+			typeLib.GetDocumentation(-1, out name, out docString, out helpContext, out helpFile);
+			return name;
+		}
+
 		static string GetTypeLibNameFromFile(string fileName)
 		{
 			if (fileName != null && fileName.Length > 0 && File.Exists(fileName)) {
 				ITypeLib typeLib;
 				if (LoadTypeLibEx(fileName, RegKind.None, out typeLib) == 0) {
 					try {
-						return Marshal.GetTypeLibName(typeLib);
+						return GetTypeLibName(typeLib);
 					} finally {
 						Marshal.ReleaseComObject(typeLib);
 					}
@@ -250,7 +268,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			ITypeLib typeLib;
 			if (LoadRegTypeLib(ref guid, versionMajor, versionMinor, lcid, out typeLib) == 0) {
 				try {
-					return Marshal.GetTypeLibName(typeLib);
+					return GetTypeLibName(typeLib);
 				} finally {
 					Marshal.ReleaseComObject(typeLib);
 				}

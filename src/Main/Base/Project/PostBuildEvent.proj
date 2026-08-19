@@ -1,11 +1,16 @@
-<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-	<PropertyGroup>
-		<PrepareForRunDependsOn>$(PrepareForRunDependsOn);MyPostBuildTarget</PrepareForRunDependsOn>
-	</PropertyGroup>
+<Project>
+	<!--
+		Copies the core AddIn manifest into the AddIns tree beside bin\.
+
+		This used to hook $(PrepareForRunDependsOn). That no longer works from an
+		SDK-style project: the SDK's .targets are imported implicitly *after* the
+		project body, so they overwrite any DependsOn property set here. An
+		AfterTargets target is order-independent and works in both project styles.
+	-->
 	<ItemGroup>
-		<AddInFile Include="ICSharpCode.SharpDevelop.addin" />
+		<AddInFile Include="$(MSBuildThisFileDirectory)ICSharpCode.SharpDevelop.addin" />
 	</ItemGroup>
-	<Target Name="MyPostBuildTarget">
-		<Copy SourceFiles="@(AddInFile)" DestinationFolder="$(OutputPath)..\AddIns" />
+	<Target Name="MyPostBuildTarget" AfterTargets="Build">
+		<Copy SourceFiles="@(AddInFile)" DestinationFolder="$(OutputPath)..\AddIns" SkipUnchangedFiles="true" />
 	</Target>
 </Project>

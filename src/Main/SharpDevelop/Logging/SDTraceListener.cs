@@ -32,8 +32,10 @@ namespace ICSharpCode.SharpDevelop.Logging
 		[Conditional("DEBUG")]
 		public static void Install()
 		{
-			Debug.Listeners.Clear();
-			Debug.Listeners.Add(new SDTraceListener());
+			// .NET 10: Debug.Listeners was removed; Trace.Listeners is the shared
+			// collection that Debug also writes through.
+			Trace.Listeners.Clear();
+			Trace.Listeners.Add(new SDTraceListener());
 		}
 		
 		public SDTraceListener()

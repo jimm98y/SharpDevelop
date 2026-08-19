@@ -1,11 +1,16 @@
-<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-	<PropertyGroup>
-		<PrepareForRunDependsOn>$(PrepareForRunDependsOn);MyPostBuildTarget</PrepareForRunDependsOn>
-	</PropertyGroup>
+<Project>
+	<!--
+		Copies AspNet.Mvc.addin into the add-in's own output directory.
+
+		This used to hook $(PrepareForRunDependsOn). That no longer works from an
+		SDK-style project: the SDK's .targets are imported implicitly *after* the
+		project body, so they overwrite any DependsOn property set here. An
+		AfterTargets target is order-independent and works in both project styles.
+	-->
 	<ItemGroup>
-		<MyCopyItem Include="$(OutputPath)\..\..\Misc\TextTemplating\TextTemplating.dll" />
+		<AddInFile Include="$(MSBuildThisFileDirectory)*.addin" />
 	</ItemGroup>
-	<Target Name="MyPostBuildTarget">
-		<Copy SourceFiles="@(MyCopyItem)" DestinationFolder="$(OutputPath)" />
+	<Target Name="MyPostBuildTarget" AfterTargets="Build">
+		<Copy SourceFiles="@(AddInFile)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
 	</Target>
 </Project>

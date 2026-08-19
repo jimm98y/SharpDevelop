@@ -17,7 +17,8 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.Runtime.Remoting.Messaging;
+using System.Collections.Generic;
+using System.Threading;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
@@ -59,9 +60,42 @@ namespace ICSharpCode.TextTemplating
 			LoggingService.DebugFormatted("{0}\r\n{1}", message, ex.ToString());
 		}
 		
+		/// <summary>
+		/// Ambient data for the templating run, keyed by name. Flows with the logical
+		/// execution context, exactly as the original CallContext-based version did.
+		/// </summary>
+		/// <remarks>
+		/// .NET 10 port: this used CallContext.LogicalSetData. .NET Remoting - and with it
+		/// System.Runtime.Remoting.Messaging.CallContext - does not exist on modern .NET.
+		/// AsyncLocal is its direct replacement and preserves the same "flows to async
+		/// continuations, isolated per logical call" semantics.
+		///
+		/// The only value set today is "NamespaceHint", by TextTemplatingFileProcessor. The
+		/// bundled Mono.TextTemplating.dll does not read it back (it references neither
+		/// CallContext nor Remoting), so this is effectively write-only right now - but the
+		/// data is kept readable via <see cref="GetLogicalCallContextData"/> so the contract
+		/// survives if a future T4 host does consume it.
+		/// </remarks>
+		static readonly AsyncLocal<IReadOnlyDictionary<string, object>> logicalData
+			= new AsyncLocal<IReadOnlyDictionary<string, object>>();
+		
 		public void SetLogicalCallContextData(string name, object data)
 		{
-			CallContext.LogicalSetData(name, data);
+			// Copy-on-write: AsyncLocal shares the reference with async continuations that
+			// have already captured it, so the dictionary itself must never be mutated.
+			var current = logicalData.Value;
+			var updated = current == null
+				? new Dictionary<string, object>()
+				: new Dictionary<string, object>((IDictionary<string, object>)current);
+			updated[name] = data;
+			logicalData.Value = updated;
+		}
+		
+		public static object GetLogicalCallContextData(string name)
+		{
+			var current = logicalData.Value;
+			object value;
+			return current != null && ((IDictionary<string, object>)current).TryGetValue(name, out value) ? value : null;
 		}
 	}
 }

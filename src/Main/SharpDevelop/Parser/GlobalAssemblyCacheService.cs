@@ -26,11 +26,21 @@ namespace ICSharpCode.SharpDevelop.Parser
 {
 	sealed class GlobalAssemblyCacheService : IGlobalAssemblyCacheService
 	{
+		// .NET 10 port: there is no GAC on modern .NET, and fusion.dll (the native API
+		// behind all of this) does not exist. Every entry point below therefore has to
+		// behave as though the cache were simply empty. See Fusion.IsAvailable.
+		//
+		// This is not hypothetical tidying: the forms designer toolbox calls IsGacAssembly
+		// for each project reference while building its side tabs, so an exception here
+		// surfaced to the user as "Failed to load designer".
+		
 		public bool IsGacAssembly(string fileName)
 		{
-			if (FileUtility.IsBaseDirectory(Fusion.GetGacPath(false), fileName))
+			string gacV2 = Fusion.GetGacPath(false);
+			if (gacV2 != null && FileUtility.IsBaseDirectory(gacV2, fileName))
 				return true;
-			if (FileUtility.IsBaseDirectory(Fusion.GetGacPath(true), fileName))
+			string gacV4 = Fusion.GetGacPath(true);
+			if (gacV4 != null && FileUtility.IsBaseDirectory(gacV4, fileName))
 				return true;
 			return false;
 		}
@@ -41,6 +51,9 @@ namespace ICSharpCode.SharpDevelop.Parser
 		
 		IEnumerable<DomAssemblyName> GetGacAssemblyFullNames()
 		{
+			if (!Fusion.IsAvailable)
+				yield break;
+			
 			IApplicationContext applicationContext = null;
 			IAssemblyEnum assemblyEnum = null;
 			IAssemblyName assemblyName = null;
@@ -62,6 +75,9 @@ namespace ICSharpCode.SharpDevelop.Parser
 		/// </summary>
 		public DomAssemblyName FindBestMatchingAssemblyName(DomAssemblyName reference)
 		{
+			if (!Fusion.IsAvailable)
+				return null;
+			
 			string[] info;
 			Version requiredVersion = reference.Version;
 			string publicKey = reference.PublicKeyToken;
@@ -153,6 +169,8 @@ namespace ICSharpCode.SharpDevelop.Parser
 		// WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 		//
 
+		// Entries are null when this runtime has no GAC; FindAssemblyInNetGac skips those.
+		// The array keeps both slots so it stays index-aligned with 'prefixes' below.
 		readonly string[] gac_paths = { Fusion.GetGacPath(false), Fusion.GetGacPath(true) };
 		readonly string[] gacs = { "GAC_MSIL", "GAC_32", "GAC_64", "GAC" };
 		readonly string[] prefixes = { string.Empty, "v4.0_" };
@@ -169,6 +187,8 @@ namespace ICSharpCode.SharpDevelop.Parser
 			
 			for (int iext = 0; iext < extensions.Length; iext++) {
 				for (int ipath = 0; ipath < gac_paths.Length; ipath++) {
+					if (gac_paths[ipath] == null)
+						continue;
 					for (int igac = 0; igac < gacs.Length; igac++) {
 						var gac = Path.Combine (gac_paths[ipath], gacs[igac]);
 						var file = GetAssemblyFile (reference, prefixes[ipath], gac, extensions[iext]);

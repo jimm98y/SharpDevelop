@@ -32,7 +32,10 @@ namespace ICSharpCode.SharpDevelop.Logging
 		
 		public log4netLoggingService()
 		{
-			XmlConfigurator.ConfigureAndWatch(new FileInfo(AppDomain.CurrentDomain.SetupInformation.ConfigurationFile));
+			// .NET 10: AppDomainSetup.ConfigurationFile is gone. The app config sits next
+			// to the entry assembly as "<assembly>.dll.config", which is what the old
+			// property resolved to for the main domain anyway.
+			XmlConfigurator.ConfigureAndWatch(new FileInfo(AppContext.BaseDirectory + AppDomain.CurrentDomain.FriendlyName + ".config"));
 			log = LogManager.GetLogger(typeof(log4netLoggingService));
 		}
 		

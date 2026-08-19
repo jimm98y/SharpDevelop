@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
+// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
 // software and associated documentation files (the "Software"), to deal in the Software
@@ -28,6 +28,10 @@ using ICSharpCode.NRefactory.Xml;
 
 namespace ICSharpCode.XamlBinding
 {
+	// .NET 10: 'Accessibility' also names a COM interop namespace in the global
+	// namespace, so bind the simple name to NRefactory's enum. Declared inside the
+	// namespace because a file-scope alias would conflict with it (CS0576).
+	using Accessibility = ICSharpCode.NRefactory.TypeSystem.Accessibility;
 	// TODO: add [Serializable] support for FastSerializer
 	// (SD code may require modifications so that addin assemblies
 	// can be found by the deserializer)

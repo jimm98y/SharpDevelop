@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 
 namespace ICSharpCode.Core.WinForms
@@ -236,7 +237,15 @@ namespace ICSharpCode.Core.WinForms
 				Bitmap bmp;
 				if (bitmapCache.TryGetValue(name, out bmp))
 					return bmp;
-				bmp = (Bitmap)resourceService.GetImageResource(name);
+				object resource = resourceService.GetImageResource(name);
+				// .NET 10 port: the bundles now store raw PNG bytes instead of
+				// BinaryFormatter-serialized Bitmaps (see ResourceService.GetImageResource).
+				// The Bitmap keeps reading lazily from its stream, so the MemoryStream must
+				// stay alive - it is owned by the cached bitmap and never disposed here.
+				byte[] imageBytes = resource as byte[];
+				bmp = imageBytes != null
+					? new Bitmap(new MemoryStream(imageBytes, false))
+					: resource as Bitmap;
 				if (bmp == null) {
 					throw new ResourceNotFoundException(name);
 				}

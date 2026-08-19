@@ -31,25 +31,39 @@ namespace ICSharpCode.SharpDevelop.Sda
 	public sealed class SharpDevelopHost
 	{
 		#region CreateDomain
+		//
+		// .NET 10 port: secondary AppDomains no longer exist. AppDomain.CreateDomain and
+		// the settable AppDomainSetup properties throw PlatformNotSupportedException (or
+		// are gone entirely), so SharpDevelop can no longer be hosted in an isolated
+		// domain inside another process.
+		//
+		// These two members are kept so the public SDA surface still compiles for
+		// embedders, but they now fail loudly. The normal SharpDevelop.exe startup path
+		// is unaffected: it uses the SharpDevelopHost(AppDomain.CurrentDomain, ...)
+		// constructor, which runs in-process.
+		//
+		// Isolating an embedded IDE now means a separate process (or an
+		// AssemblyLoadContext, which does not provide the same isolation guarantees).
+		//
+		const string DomainIsolationUnsupported =
+			"Hosting SharpDevelop in a separate AppDomain is not supported on .NET 10: " +
+			"secondary AppDomains were removed. Host SharpDevelop in-process using " +
+			"new SharpDevelopHost(AppDomain.CurrentDomain, ...), or isolate it in its own process.";
+
 		/// <summary>
-		/// Create an AppDomain capable of hosting SharpDevelop.
+		/// Not supported on .NET 10 - secondary AppDomains no longer exist.
 		/// </summary>
 		public static AppDomain CreateDomain()
 		{
-			return AppDomain.CreateDomain("SharpDevelop.Sda", null, CreateDomainSetup());
+			throw new PlatformNotSupportedException(DomainIsolationUnsupported);
 		}
-		
+
 		/// <summary>
-		/// Creates an AppDomainSetup specifying properties for an AppDomain capable of
-		/// hosting SharpDevelop.
+		/// Not supported on .NET 10 - secondary AppDomains no longer exist.
 		/// </summary>
 		public static AppDomainSetup CreateDomainSetup()
 		{
-			AppDomainSetup s = new AppDomainSetup();
-			s.ApplicationBase = Path.GetDirectoryName(SdaAssembly.Location);
-			s.ConfigurationFile = SdaAssembly.Location + ".config";
-			s.ApplicationName = "SharpDevelop.Sda";
-			return s;
+			throw new PlatformNotSupportedException(DomainIsolationUnsupported);
 		}
 		#endregion
 		

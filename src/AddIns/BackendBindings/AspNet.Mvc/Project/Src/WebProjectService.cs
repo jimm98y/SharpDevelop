@@ -17,7 +17,6 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.EnterpriseServices.Internal;
 using System.IO;
 using System.Reflection;
 using ICSharpCode.Core;

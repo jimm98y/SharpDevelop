@@ -35,10 +35,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			if (IsAppDesignerFolder(project, directory)) {
 				return new DirectoryNode(directory) { SpecialFolder = SpecialFolder.AppDesigner };
-			} else if (WebReferencesProjectItem.IsWebReferencesFolder(project, directory)) {
-				return new WebReferencesFolderNode(directory);
-			} else if (parent is WebReferencesFolderNode) {
-				return new WebReferenceNode(directory);
+			// .NET 10 port: the "Web References" folder nodes are gone along with the
+			// ASMX discovery feature that populated them, so such a folder now renders
+			// as an ordinary directory.
 			} else if (ServiceReferencesProjectItem.IsServiceReferencesFolder(project, directory)) {
 				return new ServiceReferencesFolderNode(directory);
 			} else if (parent is ServiceReferencesFolderNode) {
@@ -55,9 +54,8 @@ namespace ICSharpCode.SharpDevelop.Project
 		
 		public static DirectoryNode CreateDirectoryNode(ProjectItem item, FileNodeStatus status)
 		{
-			if (item is WebReferencesProjectItem) {
-				return new WebReferencesFolderNode((WebReferencesProjectItem)item, status);
-			} else if (item is ServiceReferencesProjectItem) {
+			// .NET 10 port: see the note above - web-reference folders are plain directories now.
+			if (item is ServiceReferencesProjectItem) {
 				return new ServiceReferencesFolderNode(item, status);
 			}
 			return new DirectoryNode(item.FileName, status, item);

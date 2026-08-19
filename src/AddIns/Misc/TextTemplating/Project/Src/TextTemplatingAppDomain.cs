@@ -22,28 +22,36 @@ using System.Reflection;
 
 namespace ICSharpCode.TextTemplating
 {
-	[Serializable]
+	/// <summary>
+	/// Used to host T4 template execution in its own AppDomain; now runs templates in the
+	/// current one.
+	/// </summary>
+	/// <remarks>
+	/// .NET 10 port: secondary AppDomains do not exist on modern .NET, so this no longer
+	/// creates one. <see cref="AppDomain"/> returns null, which is the T4 host contract's
+	/// signal for "run the template in the current AppDomain" - see
+	/// TextTemplatingHost.ProvideTemplatingAppDomain, an override of Mono.TextTemplating's
+	/// host base, which passes this value straight through to the engine.
+	///
+	/// The trade-off is real and worth knowing: the compiled template assembly can no
+	/// longer be unloaded, so each transform leaks one assembly into the SharpDevelop
+	/// process for the rest of the session. Restoring isolation means a collectible
+	/// AssemblyLoadContext, which is a rewrite of the T4 host rather than a retarget.
+	///
+	/// The interface and factory are kept intact: they are the seam the unit tests fake.
+	/// </remarks>
 	public class TextTemplatingAppDomain : ITextTemplatingAppDomain
 	{
-		AppDomain appDomain;
-		
 		public TextTemplatingAppDomain(string applicationBase)
 		{
-			AppDomainSetup setupInfo = new AppDomainSetup();
-			setupInfo.ApplicationBase = applicationBase;
-			this.appDomain = AppDomain.CreateDomain("TextTemplatingAppDomain", null, setupInfo);
 		}
 		
 		public AppDomain AppDomain {
-			get { return this.appDomain; }
+			get { return null; }
 		}
 		
 		public void Dispose()
 		{
-			if (this.appDomain != null) {
-				AppDomain.Unload(this.appDomain);
-				this.appDomain = null;
-			}
 		}
 	}
 }

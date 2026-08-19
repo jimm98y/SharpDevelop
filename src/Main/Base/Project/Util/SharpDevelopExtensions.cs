@@ -275,16 +275,13 @@ namespace ICSharpCode.SharpDevelop
 			return result;
 		}
 		
-		public static IEnumerable<T> DistinctBy<T, K>(this IEnumerable<T> source, Func<T, K> keySelector) where K : IEquatable<K>
-		{
-			// Don't just use .Distinct(KeyComparer.Create(keySelector)) - that would evaluate the keySelector multiple times.
-			var hashSet = new HashSet<K>();
-			foreach (var element in source) {
-				if (hashSet.Add(keySelector(element))) {
-					yield return element;
-				}
-			}
-		}
+		// .NET 10 port: DistinctBy was removed from here.
+		//
+		// .NET 6 added System.Linq.Enumerable.DistinctBy with identical semantics
+		// (lazy, first occurrence wins, key selector evaluated once per element), and
+		// having both in scope made every call site ambiguous (CS0121). The BCL version
+		// is strictly more permissive - it has no "where K : IEquatable<K>" constraint -
+		// so existing callers keep working unchanged.
 		
 		/// <summary>
 		/// Returns the minimum element.

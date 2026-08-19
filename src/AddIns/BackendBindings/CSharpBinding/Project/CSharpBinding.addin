@@ -1,4 +1,4 @@
-<AddIn name        = "C# Binding"
+﻿<AddIn name        = "C# Binding"
        author      = "Mike Krueger"
        copyright   = "prj:///doc/copyright.txt"
        description = "Backing binding for C#"
@@ -8,6 +8,11 @@
 		<Identity name = "ICSharpCode.CSharpBinding"/>
 		<!-- The AvalonEdit dependency is necessary for the context action option page -->
 		<Dependency addin = "ICSharpCode.AvalonEdit" />
+		<!-- requirePreload loads the FormsDesigner assembly BEFORE this add-in's own,
+		     which is what makes the cross-add-in reference resolve: FormsDesigner.dll
+		     lives in a different AddIns directory and is deliberately not copied here
+		     (<Private>False</Private>), so it is only findable once its owning add-in
+		     has loaded it and AssemblyLocator has it in the Load context. -->
 		<Dependency addin = "ICSharpCode.FormsDesigner" requirePreload = "true"/>
 	</Manifest>
 	

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Imported AFTER each project file, so these settings append to (rather than being
+  overwritten by) properties the individual legacy projects set for themselves.
+  Directory.Build.props cannot do this: a project that declares its own <NoWarn> or
+  <DefineConstants> would clobber the shared value.
+-->
+<Project>
+  <PropertyGroup Condition="$(TargetFramework.Contains('windows'))">
+    <!--
+      The legacy projects selected these through dedicated 'net_4_5_*' build
+      configurations. Several sources gate modern BCL interfaces behind them - most
+      importantly NRefactory's EmptyList<T>, which only implements IReadOnlyList<T>
+      when NET_4_5 is defined. .NET 10 is newer than both, so define them everywhere.
+    -->
+    <DefineConstants>$(DefineConstants);NET_4_0;NET_4_5</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- Appended here so a project-level <NoWarn> cannot drop them.
+         WFO1000/WFO1001 are modern WinForms designer-serialization analyzers that
+         fire as ERRORS against this 2013-era control code. -->
+    <NoWarn>$(NoWarn);1591;1607;CS1701;CS1702;NU1701;SYSLIB0011;SYSLIB0012;SYSLIB0051;CA1416;WFO1000;WFO1001</NoWarn>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);WFO1000;WFO1001</WarningsNotAsErrors>
+  </PropertyGroup>
+</Project>

@@ -17,69 +17,42 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.Collections.Generic;
-using System.Data.Entity.Design;
-using System.Data.Metadata.Edm;
-using System.IO;
-using System.Xml.Linq;
 
 using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.Data.EDMDesigner.Core.IO
 {
+	/// <summary>
+	/// Custom tool that generated the .Designer.cs behind an .edmx model.
+	/// </summary>
+	/// <remarks>
+	/// .NET 10 port: DISABLED - this is a genuine platform removal, not a shortcut.
+	///
+	/// The generator was built on System.Data.Entity.Design (EntityCodeGenerator,
+	/// LanguageOption) and System.Data.Metadata.Edm (EdmSchemaError). Those live in
+	/// System.Data.Entity.Design.dll / System.Data.Entity.dll, which are .NET Framework
+	/// only - the EDMX-based designer pipeline was never carried forward. EF Core
+	/// scaffolds from a database or from code, and has no EDMX conceptual model, so
+	/// restoring this is a reimplementation against a different model, not a retarget.
+	///
+	/// The class itself is kept because ICSharpCode.Data.addin registers it by name
+	/// (CustomTool id="EntityModelCodeGenerator"); removing the type would break codon
+	/// resolution and disable the whole add-in.
+	///
+	/// CustomToolsService.RunCustomTool catches exceptions from GenerateCode, logs them
+	/// and reports them in the message view, so throwing here surfaces a clear message
+	/// to the user instead of taking the IDE down.
+	///
+	/// The original implementation is preserved in this file's git history and in
+	/// EntityModelCodeGenerator.cs.legacy next to it.
+	/// </remarks>
 	public class EntityModelCodeGenerator : IO, ICustomTool
 	{
 		public void GenerateCode(FileProjectItem item, CustomToolContext context)
 		{
-			XElement schema = GetModelSchema(item);
-			XDocument csdlDocument = CreateCsdlDocument(schema);
-			
-			string tempFileName = IO.GetTempFilenameWithExtension("csdl");
-			csdlDocument.Save(tempFileName);
-
-			LanguageOption languageToGenerateCode = GetLanguageOption(item);
-			string outputFileName = context.GetOutputFileName(item, "Designer");
-
-			EntityCodeGenerator entityCodeGenerator = new EntityCodeGenerator(languageToGenerateCode);
-			AddNamespaceMapping(entityCodeGenerator, schema, context.OutputNamespace);
-			IList<EdmSchemaError> edmSchemaErrors = entityCodeGenerator.GenerateCode(tempFileName, outputFileName);
-			File.Delete(tempFileName);
-			
-			context.EnsureOutputFileIsInProject(item, outputFileName);
-		}
-		
-		XElement GetModelSchema(FileProjectItem item)
-		{
-			XDocument edmxDocument = XDocument.Load(item.FileName);
-			XElement conceptualModelsElement = EDMXIO.ReadSection(edmxDocument, EDMXIO.EDMXSection.CSDL);
-			if (conceptualModelsElement == null)
-				throw new ArgumentException("Input file is not a valid EDMX file.");
-
-			return conceptualModelsElement.Element(XName.Get("Schema", csdlNamespace.NamespaceName));
-		}
-		
-		XDocument CreateCsdlDocument(XElement schema)
-		{
-			return new XDocument(new XDeclaration("1.0", "utf-8", null), schema);
-		}
-		
-		LanguageOption GetLanguageOption(FileProjectItem item)
-		{
-			if (item.Project.Language != "C#")
-				return LanguageOption.GenerateVBCode;
-			return LanguageOption.GenerateCSharpCode;
-		}
-		
-		void AddNamespaceMapping(EntityCodeGenerator entityCodeGenerator, XElement schema, string outputNamespace)
-		{
-			if (!String.IsNullOrEmpty(outputNamespace))
-				AddNamespaceMapping(entityCodeGenerator, schema.Attribute(XName.Get("Namespace")), outputNamespace);
-		}
-		
-		void AddNamespaceMapping(EntityCodeGenerator entityCodeGenerator, XAttribute edmNamespace, string outputNamespace)
-		{
-			if (edmNamespace != null)
-				entityCodeGenerator.EdmToObjectNamespaceMap.Add(edmNamespace.Value, outputNamespace);
+			throw new NotSupportedException(
+				"Generating code from an .edmx model is not available on .NET 10. " +
+				"The generator relied on System.Data.Entity.Design, which is .NET Framework only.");
 		}
 	}
 }

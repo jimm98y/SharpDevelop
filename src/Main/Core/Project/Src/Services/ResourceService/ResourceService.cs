@@ -343,6 +343,13 @@ namespace ICSharpCode.Core
 						}
 					}
 				}
+				// .NET 10 port: icons used to be stored as BinaryFormatter-serialized
+				// System.Drawing.Bitmap objects. BinaryFormatter was removed in .NET 9+,
+				// so the bundles are now generated (tools/net10-port/BuildBitmapResources)
+				// holding the raw PNG bytes - a primitive resource type needing no
+				// serializer. This returns the byte[] as-is; callers decode it with the
+				// imaging stack they actually use (WPF or System.Drawing), which keeps
+				// this assembly free of any image-library dependency.
 				return iconobj;
 			}
 		}

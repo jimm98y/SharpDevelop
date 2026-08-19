@@ -184,34 +184,19 @@ namespace ICSharpCode.CodeAnalysis
 		
 		static List<FxCopCategory> GetRuleListAndSort(string fxCopPath, string[] ruleAssemblies)
 		{
-			AppDomainSetup setup = new AppDomainSetup();
-			setup.DisallowCodeDownload = true;
-			setup.ApplicationBase = fxCopPath;
-			AppDomain domain = AppDomain.CreateDomain("FxCop Rule Loading Domain", AppDomain.CurrentDomain.Evidence, setup);
-			
-			FxCopRule[] ruleList;
-			try {
-				FxCopWrapper wrapper = (FxCopWrapper)domain.CreateInstanceFromAndUnwrap(typeof(FxCopWrapper).Assembly.Location, typeof(FxCopWrapper).FullName);
-				
-				ruleList = wrapper.GetRuleListInstanceMethod(fxCopPath, ruleAssemblies);
-			} finally {
-				AppDomain.Unload(domain);
-			}
-			
-			Array.Sort(ruleList);
-			List<FxCopCategory> rules = new List<FxCopCategory>();
-			lock (ruleDict) {
-				FxCopCategory cat = null;
-				foreach (FxCopRule rule in ruleList) {
-					if (cat == null || cat.Name != rule.CategoryName) {
-						cat = new FxCopCategory(rule.CategoryName);
-						rules.Add(cat);
-					}
-					cat.Rules.Add(rule);
-				}
-				ruleDict[ruleAssemblies] = rules;
-			}
-			return rules;
+			// .NET 10 port: enumerating FxCop's rules is not available.
+			//
+			// This used to load FxCop's rule assemblies into a throw-away AppDomain so they
+			// could be unloaded again, then group them via GetRuleListInstanceMethod (kept
+			// below for reference). Secondary AppDomains do not exist on modern .NET - the
+			// same reason SharpDevelopHost.CreateDomain throws - and there is no in-process
+			// substitute: the rule assemblies are .NET Framework binaries that would not
+			// load into this process anyway. FxCop was superseded by Roslyn analyzers.
+			//
+			// RunGetRuleList catches this and falls back to an empty rule list, so the
+			// options page simply shows no rules instead of the IDE failing.
+			throw new NotSupportedException(
+				"Listing FxCop rules requires loading them into a separate AppDomain, which .NET 10 does not support.");
 		}
 		
 		// We don't want to reference the FxCop assembly

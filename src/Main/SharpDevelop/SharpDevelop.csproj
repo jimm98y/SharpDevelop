@@ -1,92 +1,65 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>8.0.41115</ProductVersion>
-    <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{1152B71B-3C05-4598-B20D-823B5D40559E}</ProjectGuid>
     <AssemblyName>SharpDevelop</AssemblyName>
-    <WarningLevel>4</WarningLevel>
     <NoStdLib>False</NoStdLib>
-    <NoConfig>False</NoConfig>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
     <ApplicationIcon>.\Resources\SharpDevelop.ico</ApplicationIcon>
-    <RunPostBuildEvent>Always</RunPostBuildEvent>
-    <BaseAddress>4194304</BaseAddress>
     <AllowUnsafeBlocks>False</AllowUnsafeBlocks>
-    <RegisterForComInterop>False</RegisterForComInterop>
     <GenerateSerializationAssemblies>Auto</GenerateSerializationAssemblies>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <FileAlignment>4096</FileAlignment>
-    <TreatWarningsAsErrors>False</TreatWarningsAsErrors>
-    <DelaySign>False</DelaySign>
-    <AssemblyOriginatorKeyMode>File</AssemblyOriginatorKeyMode>
-    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <TargetFrameworkProfile>
-    </TargetFrameworkProfile>
     <RootNamespace>ICSharpCode.SharpDevelop</RootNamespace>
     <NoWarn>436</NoWarn>
-    <NoWin32Manifest>False</NoWin32Manifest>
-    <IntermediateOutputPath>obj\$(Configuration)\</IntermediateOutputPath>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Legacy overridable hook, preserved from the original project file. -->
+    <SharpDevelopOutputType Condition=" '$(SharpDevelopOutputType)' == '' "></SharpDevelopOutputType>
+    <!-- SharpDevelop resolves add-ins and satellite assemblies relative to the
+         executable, so output must stay flat in bin\ rather than bin\net10.0-windows\. -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!--
+      No deps.json.
+
+      SharpDevelop is a plugin host: it discovers and loads add-in assemblies from the
+      output directory at runtime, so a static dependency manifest can never describe
+      its real closure. Worse, the projects that deliberately build into this shared
+      bin\ (ICSharpCode.Core, ICSharpCode.SharpDevelop, Core.Presentation,
+      Core.WinForms, Widgets, TreeView) are omitted from the generated deps.json, and
+      the host then refuses to load them - which is exactly the FileNotFoundException
+      for ICSharpCode.Core seen at startup.
+
+      With no deps.json present the host falls back to probing every assembly in the
+      application directory, which is the behaviour this flat layout expects.
+    -->
+    <GenerateDependencyFile>false</GenerateDependencyFile>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+  <PropertyGroup Condition=" &apos;$(Configuration)|$(Platform)&apos; == &apos;Debug|AnyCPU&apos; ">
     <DebugType>Full</DebugType>
     <Optimize>False</Optimize>
     <DefineConstants>DEBUG</DefineConstants>
     <CheckForOverflowUnderflow>True</CheckForOverflowUnderflow>
     <OutputPath>..\..\..\bin\</OutputPath>
-    <OutputType>Exe</OutputType>
     <DebugSymbols>true</DebugSymbols>
+    <!-- Debug builds keep a console attached, as in the original project. -->
+    <OutputType>Exe</OutputType>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+  <PropertyGroup Condition=" &apos;$(Configuration)|$(Platform)&apos; == &apos;Release|AnyCPU&apos; ">
     <DebugType>None</DebugType>
     <Optimize>True</Optimize>
     <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
     <OutputPath>..\..\..\bin\</OutputPath>
-    <OutputType>WinExe</OutputType>
     <DebugSymbols>false</DebugSymbols>
+    <OutputType>WinExe</OutputType>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(SharpDevelopOutputType)' != '' ">
     <OutputType>$(SharpDevelopOutputType)</OutputType>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Platform)' == 'AnyCPU' ">
-    <Prefer32Bit>True</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-    <BaseIntermediateOutputPath>obj\</BaseIntermediateOutputPath>
-  </PropertyGroup>
   <ItemGroup>
     <Reference Include="log4net">
       <HintPath>..\..\Libraries\log4net\log4net.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Build" />
-    <Reference Include="Microsoft.Build.Framework" />
-    <Reference Include="PresentationCore">
-      <RequiredTargetFramework>3.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="PresentationFramework">
-      <RequiredTargetFramework>3.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Configuration" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Web.Services" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xaml">
-      <RequiredTargetFramework>4.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="System.Xml" />
-    <Reference Include="System.Xml.Linq">
-      <RequiredTargetFramework>3.5</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="WindowsBase">
-      <RequiredTargetFramework>3.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="WindowsFormsIntegration">
-      <RequiredTargetFramework>3.0</RequiredTargetFramework>
+      <!-- Must be copied to the output directory: it is a plain third-party DLL,
+           not part of a framework or package the host can otherwise resolve. -->
     </Reference>
   </ItemGroup>
   <ItemGroup>
@@ -251,6 +224,7 @@
     <None Include="..\GlobalAssemblyInfo.vb.template">
       <Link>Configuration\GlobalAssemblyInfo.vb.template</Link>
     </None>
+    <None Include="app.config" />
     <None Include="app.manifest">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
@@ -258,9 +232,6 @@
       <LogicalName>Resources.SplashScreen.jpg</LogicalName>
     </EmbeddedResource>
     <Compile Include="Configuration\AssemblyInfo.cs" />
-    <Content Include="app.config">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </Content>
     <None Include="Templates\SharpDevelop.Setup.sln" />
   </ItemGroup>
   <ItemGroup>
@@ -330,33 +301,19 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Dom" />
-    <Folder Include="Dom\ClassBrowser" />
-    <Folder Include="Editor" />
-    <Folder Include="Editor\Bookmarks" />
-    <Folder Include="Templates" />
-    <Folder Include="Project" />
-    <Folder Include="Project\Build" />
-    <Folder Include="Project\Build\MSBuildEngine" />
-    <Folder Include="Project\Configuration" />
-    <Folder Include="Services" />
-    <Folder Include="Templates\CustomizationObject" />
-    <Folder Include="Templates\File" />
-    <Folder Include="Templates\Project" />
-    <Folder Include="WinForms" />
-    <Folder Include="OptionPanels" />
-    <Folder Include="Startup" />
-    <Folder Include="Workbench" />
-    <Folder Include="Logging" />
-    <Folder Include="Parser" />
-    <Folder Include="Sda" />
-    <Folder Include="Workbench\DisplayBinding" />
-  </ItemGroup>
-  <ItemGroup>
     <Page Include="Dom\ClassBrowser\OpenFromGacDialog.xaml" />
     <Page Include="OptionPanels\LoadSaveOptions.xaml" />
     <Page Include="Startup\App.xaml" />
     <Page Include="Workbench\WpfWorkbench.xaml" />
   </ItemGroup>
-  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <ItemGroup>
+    <!-- Compile-only: the runtime assemblies come from the SDK located by
+         MSBuildLocator at startup. See the note in ICSharpCode.SharpDevelop.csproj. -->
+    <PackageReference Include="Microsoft.Build" Version="17.14.8" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.Build.Framework" Version="17.14.8" ExcludeAssets="runtime" />
+    <!-- Locates a real .NET SDK MSBuild and registers it as the in-process toolset.
+         This one DOES ship to bin\ - it is what performs the resolution. -->
+    <PackageReference Include="Microsoft.Build.Locator" Version="1.11.2" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.0" />
+  </ItemGroup>
 </Project>

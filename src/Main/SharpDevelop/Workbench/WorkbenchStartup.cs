@@ -187,8 +187,23 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			LoggingService.Debug("Preload-Thread started.");
 			
 			// warm up MSBuild
-			string projectCode = @"
-<Project DefaultTargets=""Build"" xmlns=""http://schemas.microsoft.com/developer/msbuild/2003"" ToolsVersion=""4.0"">
+			//
+			// .NET 10 port: two changes here.
+			//  - Modern MSBuild recognises exactly one tools version, "Current"; asking for
+			//    "4.0" throws InvalidProjectFileException.
+			//  - The dummy project no longer imports Microsoft.CSharp.targets. The toolset
+			//    is registered at startup (SharpDevelopMain.RegisterMSBuild), so the import
+			//    would now resolve - but evaluating a bare project already achieves the goal
+			//    here, which is to page in the MSBuild evaluation stack, and keeps this
+			//    warm-up independent of which SDK was located.
+			//
+			// The warm-up is wrapped because it is purely a responsiveness optimisation:
+			// an unhandled exception on this background thread terminates the process, and
+			// a failed warm-up must never do that.
+			try {
+				const string toolsVersion = "Current";
+				string projectCode = @"
+<Project DefaultTargets=""Build"" xmlns=""http://schemas.microsoft.com/developer/msbuild/2003"" ToolsVersion=""" + toolsVersion + @""">
   <PropertyGroup>
     <Configuration>Debug</Configuration>
     <Platform>AnyCPU</Platform>
@@ -196,12 +211,14 @@ namespace ICSharpCode.SharpDevelop.Workbench
   <ItemGroup>
     <Reference Include=""System"" />
   </ItemGroup>
-  <Import Project=""$(MSBuildToolsPath)\Microsoft.CSharp.targets"" />
 </Project>";
-			var project = new Microsoft.Build.Evaluation.Project(
-				new System.Xml.XmlTextReader(new System.IO.StringReader(projectCode)), null, "4.0",
-				new Microsoft.Build.Evaluation.ProjectCollection());
-			
+				var project = new Microsoft.Build.Evaluation.Project(
+					new System.Xml.XmlTextReader(new System.IO.StringReader(projectCode)), null, toolsVersion,
+					new Microsoft.Build.Evaluation.ProjectCollection());
+			} catch (Exception ex) {
+				LoggingService.Warn("MSBuild warm-up failed (non-fatal).", ex);
+			}
+
 			// warm up the XSHD loader
 			ICSharpCode.AvalonEdit.Highlighting.HighlightingManager.Instance.GetDefinition("C#");
 			// warm up the C# parser

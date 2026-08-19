@@ -1,0 +1,96 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Git\\SharpDevelop\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\arm64\\Microsoft.Common.CurrentVersion.targets||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AE4AB0FA-6087-4480-AF37-0FA1452B3DA1}|src\\AddIns\\Misc\\PackageManagement\\Project\\PackageManagement.csproj|c:\\git\\sharpdevelop\\src\\addins\\misc\\packagemanagement\\project\\src\\scripting\\packagemanagementconsoleview.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{AE4AB0FA-6087-4480-AF37-0FA1452B3DA1}|src\\AddIns\\Misc\\PackageManagement\\Project\\PackageManagement.csproj|solutionrelative:src\\addins\\misc\\packagemanagement\\project\\src\\scripting\\packagemanagementconsoleview.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7D5C266F-D6FF-4D14-B315-0C0FC6C4EF51}|src\\AddIns\\Misc\\StartPage\\Project\\StartPage.csproj|c:\\git\\sharpdevelop\\src\\addins\\misc\\startpage\\project\\src\\startpagecontrol.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{7D5C266F-D6FF-4D14-B315-0C0FC6C4EF51}|src\\AddIns\\Misc\\StartPage\\Project\\StartPage.csproj|solutionrelative:src\\addins\\misc\\startpage\\project\\src\\startpagecontrol.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 7,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:134:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:132:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:131:0:{13b12e3e-c1b4-4539-9371-4fe9a0d523fc}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:130:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:135:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{13b12e3e-c1b4-4539-9371-4fe9a0d523fc}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Microsoft.Common.CurrentVersion.targets",
+              "DocumentMoniker": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\arm64\\Microsoft.Common.CurrentVersion.targets",
+              "RelativeDocumentMoniker": "..\\..\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\arm64\\Microsoft.Common.CurrentVersion.targets",
+              "ToolTip": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\arm64\\Microsoft.Common.CurrentVersion.targets",
+              "RelativeToolTip": "..\\..\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\arm64\\Microsoft.Common.CurrentVersion.targets",
+              "ViewState": "AgIAANwEAAAAAAAAAAAlwOoEAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
+              "WhenOpened": "2026-08-12T21:53:29.568Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "PackageManagementConsoleView.xaml",
+              "DocumentMoniker": "C:\\Git\\SharpDevelop\\src\\AddIns\\Misc\\PackageManagement\\Project\\Src\\Scripting\\PackageManagementConsoleView.xaml",
+              "RelativeDocumentMoniker": "src\\AddIns\\Misc\\PackageManagement\\Project\\Src\\Scripting\\PackageManagementConsoleView.xaml",
+              "ToolTip": "C:\\Git\\SharpDevelop\\src\\AddIns\\Misc\\PackageManagement\\Project\\Src\\Scripting\\PackageManagementConsoleView.xaml",
+              "RelativeToolTip": "src\\AddIns\\Misc\\PackageManagement\\Project\\Src\\Scripting\\PackageManagementConsoleView.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-08-12T21:53:12.41Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "StartPageControl.xaml",
+              "DocumentMoniker": "C:\\Git\\SharpDevelop\\src\\AddIns\\Misc\\StartPage\\Project\\Src\\StartPageControl.xaml",
+              "RelativeDocumentMoniker": "src\\AddIns\\Misc\\StartPage\\Project\\Src\\StartPageControl.xaml",
+              "ToolTip": "C:\\Git\\SharpDevelop\\src\\AddIns\\Misc\\StartPage\\Project\\Src\\StartPageControl.xaml",
+              "RelativeToolTip": "src\\AddIns\\Misc\\StartPage\\Project\\Src\\StartPageControl.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-08-12T21:52:43.955Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

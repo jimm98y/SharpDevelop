@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
+// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
 // software and associated documentation files (the "Software"), to deal in the Software
@@ -29,6 +29,10 @@ using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.SharpDevelop.Dom
 {
+	// .NET 10: 'Accessibility' also names a COM interop namespace in the global
+	// namespace, so bind the simple name to NRefactory's enum (CS0576 prevents
+	// declaring this alias at file scope).
+	using Accessibility = ICSharpCode.NRefactory.TypeSystem.Accessibility;
 	/// <summary>
 	/// A mutable class that can track a type definition as the solution is being changed.
 	/// </summary>

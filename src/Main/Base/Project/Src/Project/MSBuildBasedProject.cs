@@ -195,7 +195,8 @@ namespace ICSharpCode.SharpDevelop.Project
 			this.userProjectFile = ProjectRootElement.Create(MSBuildProjectCollection);
 			
 			projectFile.FullPath = information.FileName;
-			projectFile.ToolsVersion = "4.0";
+			// .NET 10 port: modern MSBuild only recognises the "Current" tools version.
+			projectFile.ToolsVersion = MSBuildBasedProject.DefaultToolsVersion;
 			projectFile.DefaultTargets = "Build";
 			userProjectFile.FullPath = information.FileName + ".user";
 			
@@ -1265,7 +1266,14 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 		
-		const string autoUpgradeNewToolsVersion = "4.0";
+		/// <summary>
+		/// The only tools version modern MSBuild recognises. Asking for "4.0" (or any
+		/// other historical value) throws InvalidProjectFileException:
+		/// 'The tools version "4.0" is unrecognized. Available tools versions are "Current".'
+		/// </summary>
+		internal const string DefaultToolsVersion = "Current";
+
+		const string autoUpgradeNewToolsVersion = DefaultToolsVersion;
 		
 		bool UpgradeToolsVersion(ProjectLoadInformation loadInformation)
 		{

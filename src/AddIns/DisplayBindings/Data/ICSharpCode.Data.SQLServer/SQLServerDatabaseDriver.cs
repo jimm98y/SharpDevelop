@@ -163,7 +163,15 @@ namespace ICSharpCode.Data.Core.DatabaseDrivers.SQLServer
         {
             DatabaseObjectsCollection<SQLServerDatasource> datasources = new DatabaseObjectsCollection<SQLServerDatasource>(null);
             
-            DataTable dt = SqlDataSourceEnumerator.Instance.GetDataSources();
+            // .NET 10 port: SqlDataSourceEnumerator (System.Data.Sql) browsed the network
+            // for SQL Server instances via the SQL Browser service. It is .NET Framework
+            // only - the System.Data.SqlClient package does not carry it forward, and
+            // Microsoft.Data.SqlClient dropped it as well.
+            //
+            // Degrading to an empty list rather than throwing: this method only populates
+            // the "pick a server" list, so the effect is that the user types the server
+            // name instead of choosing it. Throwing here would break the whole dialog.
+            DataTable dt = new DataTable();
 
             foreach (DataRow dr in dt.Rows)
             {
