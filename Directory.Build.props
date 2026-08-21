@@ -11,9 +11,13 @@
   <PropertyGroup>
     <SharpDevelopNetPortRoot>$(MSBuildThisFileDirectory)</SharpDevelopNetPortRoot>
 
-    <!-- WPF + WinForms interop are both used throughout the shell, so the whole
-         port targets the Windows desktop TFM. -->
-    <TargetFramework Condition=" '$(TargetFramework)' == '' ">net10.0-windows</TargetFramework>
+    <!--
+      Plain net10.0, NOT net10.0-windows: under WpfWebGpu.Sdk the head follows the platform
+      being built for rather than the moniker, and a -windows TFM would pull in
+      Microsoft.WindowsDesktop.App - whose WinForms would then win over the app-local Mono one
+      and break anything mixing the two.
+    -->
+    <TargetFramework Condition=" '$(TargetFramework)' == '' ">net10.0</TargetFramework>
 
     <!-- The 2013-era sources predate implicit usings / nullable reference types. -->
     <Nullable>disable</Nullable>
@@ -113,13 +117,36 @@
     pick them up transitively all over, and because the csproj converter regenerates
     project files (which would drop hand-added references).
 
-    Only applied to the Windows desktop TFM so build-time tools targeting plain
-    net10.0 (e.g. UpdateAssemblyInfo) stay dependency-free.
+    Gated on SharpDevelopSkipCompatPackages, which the build-time tools set to stay
+    dependency-free.
+
+    The versions match what WpfWebGpu.Sdk itself references (10.0.10 for the ones it
+    lists - see its Sdk.targets). They must: the fork's WPF is built against those, so a
+    lower pin here means the app carries 9.0.0 while PresentationFramework asks for
+    10.0.0.0. Normal resolution then fails, MSBuildLocator's Resolving hook takes over and
+    serves its own copy out of the SDK directory, and the app dies with a manifest mismatch
+    from inside a WPF static constructor:
+
+        TypeInitializationException: System.Windows.BaseCompatibilityPreferences
+          -> FileLoadException: System.Configuration.ConfigurationManager, Version=10.0.0.0
+             ... manifest definition does not match the assembly reference
+
+    This used to be gated on the TFM containing "windows". That discriminator died with the
+    move to WpfWebGpu.Sdk: every UI project now targets plain net10.0 (the head follows the
+    platform being built for, not the moniker), so the condition silently went false and took
+    these packages out of the entire tree. An explicit opt-out cannot fail that quietly.
   -->
-  <ItemGroup Condition="$(TargetFramework.Contains('windows')) AND '$(SharpDevelopSkipCompatPackages)' != 'true'">
-    <PackageReference Include="System.Security.Permissions" Version="9.0.0" />
-    <PackageReference Include="System.CodeDom" Version="9.0.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.0" />
-    <PackageReference Include="System.Management" Version="9.0.0" />
+  <ItemGroup Condition="'$(SharpDevelopSkipCompatPackages)' != 'true'">
+    <PackageReference Include="System.Security.Permissions" Version="10.0.10" />
+    <!-- 10.0.0 to match what the WpfWebGpu SDK's System.Design was built against; a 9.0.0
+         pin here fails with CS1705 ("uses System.CodeDom 10.0.0.0 which has a higher version
+         than referenced assembly 9.0.0.0") as soon as a project touches the designer. -->
+    <PackageReference Include="System.CodeDom" Version="10.0.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.10" />
+    <PackageReference Include="System.Management" Version="10.0.0" />
+    <!-- .resx carrying non-string payloads (icons, cursors, images - the editors and the
+         forms designer are full of them) need this at runtime, and the build fails with
+         MSB3822 without it. -->
+    <PackageReference Include="System.Resources.Extensions" Version="10.0.0" />
   </ItemGroup>
 </Project>

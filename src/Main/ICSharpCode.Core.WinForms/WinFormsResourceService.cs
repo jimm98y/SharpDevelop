@@ -188,7 +188,18 @@ namespace ICSharpCode.Core.WinForms
 				if (iconobj is Icon) {
 					ico = (Icon)iconobj;
 				} else {
-					ico = BitmapToIcon((Bitmap)iconobj);
+					// .NET 10 port: the bundles store raw PNG bytes rather than
+					// BinaryFormatter-serialized Bitmaps, exactly as GetBitmap below already
+					// allows for. Casting straight to Bitmap threw InvalidCastException --
+					// which is what opening Edit > Word Count did.
+					byte[] imageBytes = iconobj as byte[];
+					Bitmap bmp = imageBytes != null
+						? new Bitmap(new MemoryStream(imageBytes, false))
+						: iconobj as Bitmap;
+					if (bmp == null) {
+						return null;
+					}
+					ico = BitmapToIcon(bmp);
 				}
 				iconCache[name] = ico;
 				return ico;

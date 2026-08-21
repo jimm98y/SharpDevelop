@@ -6,7 +6,10 @@
   <DefineConstants> would clobber the shared value.
 -->
 <Project>
-  <PropertyGroup Condition="$(TargetFramework.Contains('windows'))">
+  <!-- Was gated on the TFM containing "windows"; under WpfWebGpu.Sdk every UI project targets
+       plain net10.0, so that test now excludes everything. Gated on the same explicit opt-out the
+       compat packages use, so the build-time tools stay clean and nothing else loses NET_4_5. -->
+  <PropertyGroup Condition="'$(SharpDevelopSkipCompatPackages)' != 'true'">
     <!--
       The legacy projects selected these through dedicated 'net_4_5_*' build
       configurations. Several sources gate modern BCL interfaces behind them - most

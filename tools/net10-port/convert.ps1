@@ -254,10 +254,11 @@ foreach ($ig in @($root.ItemGroup)) {
             if ($simple -eq 'System.Drawing') {
                 # Supplied implicitly by UseWindowsForms; otherwise it must come from
                 # the System.Drawing.Common package or every GDI+ type fails with CS1069.
-                if (-not $useWinForms) {
-                    $report.Add("AS-PACKAGE`tSystem.Drawing`t-> System.Drawing.Common (no UseWindowsForms)")
-                    if ($pkgs -notcontains 'System.Drawing.Common') { $pkgs.Add('System.Drawing.Common') }
-                }
+                # Deliberately NOT adding the System.Drawing.Common package. On the WpfWebGpu
+                # stack the SDK already references it (10.0.10) and then STRIPS it from
+                # ReferencePath so the vendored Mono.System.Drawing is the sole provider of the
+                # System.Drawing.* types. Adding an older pin here only produced NU1605
+                # downgrade errors against the SDK's own reference.
                 continue
             }
             if ($simple -in $implicit) { continue }

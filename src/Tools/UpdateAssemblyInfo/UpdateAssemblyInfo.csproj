@@ -1,8 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- Build-time tool: no UI, no compat shims, and must not pull the WPF payload. -->
+    <SharpDevelopSkipCompatPackages>true</SharpDevelopSkipCompatPackages>
     <RootNamespace>UpdateAssemblyInfo</RootNamespace>
     <AssemblyName>UpdateAssemblyInfo</AssemblyName>
     <!-- Keep the legacy bin\$(Configuration)\ layout: the BeforeBuild targets in

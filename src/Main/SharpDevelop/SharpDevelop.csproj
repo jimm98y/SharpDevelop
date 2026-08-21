@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="WpfWebGpu.Sdk/0.1.1">
   <PropertyGroup>
     <AssemblyName>SharpDevelop</AssemblyName>
     <NoStdLib>False</NoStdLib>
@@ -19,20 +19,26 @@
          executable, so output must stay flat in bin\ rather than bin\net10.0-windows\. -->
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <!--
-      No deps.json.
+      deps.json IS generated, and has to be, on the WPF-on-WebGPU stack.
 
-      SharpDevelop is a plugin host: it discovers and loads add-in assemblies from the
-      output directory at runtime, so a static dependency manifest can never describe
-      its real closure. Worse, the projects that deliberately build into this shared
-      bin\ (ICSharpCode.Core, ICSharpCode.SharpDevelop, Core.Presentation,
-      Core.WinForms, Widgets, TreeView) are omitted from the generated deps.json, and
-      the host then refuses to load them - which is exactly the FileNotFoundException
-      for ICSharpCode.Core seen at startup.
+      Microsoft.NETCore.App ships its own WindowsBase - a 16KB type-forwarding facade,
+      Version=4.0.0.0 - and a FRAMEWORK assembly beats an app-local one whenever the app
+      has no deps.json to say otherwise. So the fork's real WindowsBase (10.0.0.0, 1.4MB)
+      could never load, and startup died with
+          FileNotFoundException: WindowsBase, Version=10.0.0.0, PublicKeyToken=31bf3856ad364e35
+      from ExceptionBox.RegisterExceptionBoxForUnhandledExceptions. PresentationCore and
+      PresentationFramework loaded from bin\ perfectly well the whole time, because the base
+      framework has no copy of those - WindowsBase is the one name that collides.
 
-      With no deps.json present the host falls back to probing every assembly in the
-      application directory, which is the behaviour this flat layout expects.
+      With deps.json the app's list is authoritative and the usual version comparison applies:
+      10.0.0.0 beats the facade's 4.0.0.0 and the fork's WindowsBase wins.
+
+      This used to be false because the projects that build straight into this shared bin      were omitted from deps.json and the host then could not find them - the
+      FileNotFoundException for ICSharpCode.Core. That is fixed by not marking those
+      references Private=False (see the ProjectReferences below) rather than by throwing the
+      whole manifest away.
     -->
-    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
   </PropertyGroup>
   <PropertyGroup Condition=" &apos;$(Configuration)|$(Platform)&apos; == &apos;Debug|AnyCPU&apos; ">
     <DebugType>Full</DebugType>
@@ -270,34 +276,28 @@
     <ProjectReference Include="..\..\Libraries\SharpTreeView\ICSharpCode.TreeView\ICSharpCode.TreeView.csproj">
       <Project>{DDE2A481-8271-4EAC-A330-8FA6A38D13D1}</Project>
       <Name>ICSharpCode.TreeView</Name>
-      <Private>False</Private>
     </ProjectReference>
     <ProjectReference Include="..\Base\Project\ICSharpCode.SharpDevelop.csproj">
       <Project>{2748AD25-9C63-4E12-877B-4DCE96FBED54}</Project>
       <Name>ICSharpCode.SharpDevelop</Name>
-      <Private>False</Private>
     </ProjectReference>
     <ProjectReference Include="..\Core\Project\ICSharpCode.Core.csproj">
       <Project>{35cef10f-2d4c-45f2-9dd1-161e0fec583c}</Project>
       <Package>{00000000-0000-0000-0000-000000000000}</Package>
       <Name>ICSharpCode.Core</Name>
-      <Private>False</Private>
     </ProjectReference>
     <Content Include="app.template.config" />
     <ProjectReference Include="..\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj">
       <Project>{7E4A7172-7FF5-48D0-B719-7CD959DD1AC9}</Project>
       <Name>ICSharpCode.Core.Presentation</Name>
-      <Private>False</Private>
     </ProjectReference>
     <ProjectReference Include="..\ICSharpCode.Core.WinForms\ICSharpCode.Core.WinForms.csproj">
       <Project>{857CA1A3-FC88-4BE0-AB6A-D1EE772AB288}</Project>
       <Name>ICSharpCode.Core.WinForms</Name>
-      <Private>False</Private>
     </ProjectReference>
     <ProjectReference Include="..\ICSharpCode.SharpDevelop.Widgets\Project\ICSharpCode.SharpDevelop.Widgets.csproj">
       <Project>{8035765F-D51F-4A0C-A746-2FD100E19419}</Project>
       <Name>ICSharpCode.SharpDevelop.Widgets</Name>
-      <Private>False</Private>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
